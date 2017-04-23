@@ -9,7 +9,7 @@ class Registry {
 }
 
 class Provider {
-  add(title: string, priority: number = 100)
+  add(title: string)
   remove(title: stirng)
   clear()
   dispose()
