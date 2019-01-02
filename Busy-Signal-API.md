@@ -1,6 +1,8 @@
-Busy Signal API allows you to tell the user you are doing something in your package
+The Busy Signal API
 
-#### API
+The busy-signal package provides 2 ways that allows you to tell the user you are doing something in your package
+
+## Provider
 
 ```js
 // The class exposed via the API
@@ -9,8 +11,8 @@ class Registry {
 }
 
 class Provider {
-  add(title: string)
-  remove(title: stirng)
+  add(message: string)
+  remove(message: string)
   clear()
   dispose()
 }
@@ -64,4 +66,58 @@ module.exports = {
 }
 ```
 
-The above package produces this ![Screenshot](https://cloud.githubusercontent.com/assets/4278113/13898596/6fb0638c-ed93-11e5-9ccb-bdc8f3dd7528.png)
+The above package produces this
+
+![Screenshot](https://cloud.githubusercontent.com/assets/4278113/13898596/6fb0638c-ed93-11e5-9ccb-bdc8f3dd7528.png)
+
+## Atom IDE
+
+```js
+class API {
+  reportBusy(title: string): BusyMessage
+  reportBusyWhile(title: string, f: () => Promise<T>): Promise<T>
+}
+
+class BusyMessage {
+  setTitle(title: string)
+  dispose()
+}
+```
+
+You'll need to add this in your `package.json`
+
+```js
+"consumedServices": {
+  "atom-ide-busy-signal": {
+    "versions": {
+      "0.1.0": "consumeBusySignal"
+    }
+  }
+},
+```
+
+Your package's `consumeBusySignal` function will be called with `API`. Here are two examples that demonstrate both `reportBusy` and `reportBusyWhile`.
+
+```js
+'use babel'
+
+import { CompositeDisposable } from 'atom'
+
+module.exports = {
+  // activate() {}, deactivate() {}, ...
+  consumeBusySignal(api) {
+    const response = await api.reportBusyWhile('Downloading data ...', () => fetch('https://...'))
+    // deal with fetch response, e.g. response.json()
+
+    // imagine saving a file that runs through formatting, writing to disk and linting
+    const message = api.reportBusy('Formatting ...')
+    await format()
+    message.setTitle('Writing to disk ...')
+    await writeToDisk()
+    message.setTitle('Linting ...')
+    await lint()
+    message.setTitle('Saved!')
+    message.dispose()
+  }
+}
+```
